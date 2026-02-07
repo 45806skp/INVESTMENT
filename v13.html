@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investment & Pension Expert Advisor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    
+    <style>
+        body { font-family: 'Hind', 'Segoe UI', sans-serif; background: #eef2f7; display: flex; justify-content: center; padding: 15px; color: #333; }
+        .card { background: white; padding: 25px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); width: 100%; max-width: 650px; text-align: center; }
+        
+        .lang-switch { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 15px; }
+        .lang-btn { padding: 6px 18px; border: 2px solid #1e3a8a; border-radius: 15px; cursor: pointer; background: white; font-weight: bold; font-size: 14px; }
+        .lang-btn.active { background: #1e3a8a; color: white; }
+
+        h2 { color: #1e3a8a; border-bottom: 3px solid #fbbf24; display: inline-block; padding-bottom: 5px; margin-bottom: 20px; }
+        .input-group { text-align: left; margin-bottom: 15px; }
+        label { font-weight: bold; color: #444; font-size: 15px; }
+        input, select { width: 100%; padding: 13px; margin-top: 6px; border: 1px solid #ccd1d9; border-radius: 10px; font-size: 16px; outline: none; box-sizing: border-box; }
+        
+        .word-box { font-size: 14px; color: #b91c1c; margin-top: 5px; font-weight: bold; text-align: left; min-height: 18px; }
+
+        .chart-section { background: #f8fafc; border-radius: 15px; margin-top: 25px; padding: 20px; display: none; }
+        .chart-flex { display: flex; align-items: center; justify-content: space-around; flex-wrap: wrap; gap: 20px; }
+        .chart-circle { width: 140px; height: 140px; border-radius: 50%; background: conic-gradient(#16a34a 0% 40%, #1e3a8a 40% 70%, #dc2626 70% 100%); border: 5px solid white; box-shadow: 0 5px 10px rgba(0,0,0,0.1); }
+        .legend-item { display: flex; align-items: center; margin-bottom: 8px; font-weight: bold; font-size: 14px; }
+        .dot { width: 12px; height: 12px; border-radius: 3px; margin-right: 10px; }
+
+        .section-header { font-size: 17px; font-weight: bold; margin-top: 15px; padding: 15px; border-radius: 10px; color: white; cursor: pointer; display: flex; justify-content: space-between; }
+        .section-content { display: none; padding-top: 10px; }
+        .bg-safe { background: #16a34a; } .bg-lic { background: #1e3a8a; } .bg-market { background: #dc2626; }
+
+        .scheme-card { background: #fff; border: 1px solid #ddd; padding: 15px; border-radius: 12px; margin: 10px 0; border-left: 6px solid #333; position: relative; text-align: left; }
+        .risk-badge { font-size: 11px; padding: 2px 8px; border-radius: 20px; color: white; font-weight: bold; margin-left: 8px; vertical-align: middle; }
+        .risk-low { background: #16a34a; } .risk-medium { background: #fbbf24; color: #333; } .risk-high { background: #dc2626; }
+
+        .approx-title { font-size: 13px; color: #666; font-weight: bold; margin-top: 8px; display: block; }
+        .return-calc { background: #f0fdf4; border: 1px dashed #16a34a; padding: 10px; margin-top: 4px; border-radius: 8px; color: #15803d; font-weight: bold; text-align: center; font-size: 20px; }
+        
+        .main-btn { width: 100%; background: #1e3a8a; color: white; border: none; padding: 16px; margin-top: 20px; border-radius: 12px; cursor: pointer; font-size: 18px; font-weight: bold; }
+        .btn-pdf { background: #ef4444; color: white; border: none; border-radius: 6px; padding: 7px 12px; cursor: pointer; font-size: 12px; position: absolute; bottom: 12px; right: 12px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="lang-switch">
+        <button id="enBtn" class="lang-btn active" onclick="setLanguage('en')">English</button>
+        <button id="hiBtn" class="lang-btn" onclick="setLanguage('hi')">Hinglish</button>
+    </div>
+
+    <h2 id="ui-title">Expert Investment Guide</h2>
+    
+    <div class="input-group">
+        <label id="ui-age">Aapki Age (Umar)</label>
+        <input type="number" id="age" placeholder="Umar likhein...">
+    </div>
+
+    <div class="input-group">
+        <label id="ui-gender">Gender</label>
+        <select id="gender">
+            <option value="male" id="ui-male">Male</option>
+            <option value="female" id="ui-female">Female</option>
+            <option value="other" id="ui-other">Other</option>
+        </select>
+    </div>
+
+    <div class="input-group">
+        <label id="ui-money">Investment Amount (Lumpsum)</label>
+        <input type="number" id="money" placeholder="Kitni rashi invest karni hai?..." oninput="updateWords()">
+        <div id="amountInWords" class="word-box"></div>
+    </div>
+
+    <div class="input-group">
+        <label id="ui-sip">Monthly SIP (Optional)</label>
+        <input type="number" id="sip_money" placeholder="Mahine ka kitna?..." oninput="updateWords()">
+        <div id="sipAmountInWords" class="word-box"></div>
+    </div>
+
+    <button class="main-btn" id="ui-btn" onclick="showDashboard()">Check All Best Schemes</button>
+
+    <div id="resultBox" style="display:none;">
+        <div class="chart-section" id="visualChart">
+            <div class="chart-flex">
+                <div class="chart-circle"></div>
+                <div class="chart-legend" id="ui-legend"></div>
+            </div>
+        </div>
+
+        <div class="section-header bg-safe" onclick="toggleSection('safeList')"><span id="ui-h-safe">Sarkari: Bank, Post & Pension (Safe)</span><span id="safeList-icon">+ Open</span></div>
+        <div id="safeList" class="section-content"></div>
+        
+        <div class="section-header bg-lic" onclick="toggleSection('licList')"><span id="ui-h-lic">LIC Policies (Trust)</span><span id="licList-icon">+ Open</span></div>
+        <div id="licList" class="section-content"></div>
+        
+        <div class="section-header bg-market" onclick="toggleSection('marketList')"><span id="ui-h-market">Private Sector (Returns)</span><span id="marketList-icon">+ Open</span></div>
+        <div id="marketList" class="section-content"></div>
+    </div>
+</div>
+
+<script>
+    let currentLang = 'en';
+    const langData = {
+        en: {
+            title: "Expert Investment Guide", age: "Your Age", gender: "Gender", male: "Male", female: "Female", other: "Other",
+            money: "Lumpsum Amount", sip: "Monthly SIP", btn: "Generate Strategy",
+            hSafe: "Govt: Bank, Post & Pension (Safe)", hLic: "LIC: Life Insurance (Trust)", hMarket: "Private: Market (Growth)",
+            approx: "Maturity par kitna milega (Approx):", rate: "Annual Interest (Approx Byaj):", yrs: "Saal",
+            legend: ["LOW RISK (40%)", "MEDIUM RISK (30%)", "HIGH RISK (30%)"],
+            suffix: "Rupees Only", risk: ["Low Risk", "Medium", "High Risk"]
+        },
+        hi: {
+            title: "Expert Investment Guide", age: "Aapki Age", gender: "Gender", male: "Purush (Male)", female: "Mahila (Female)", other: "Anya (Other)",
+            money: "Ek-musht Rashi (Lumpsum)", sip: "Mahine ka Nivesh (SIP)", btn: "Best Schemes Dekhein",
+            hSafe: "Sarkari: Bank, Post & Pension (Safe)", hLic: "LIC: Jeevan Bima (Trust)", hMarket: "Private: Market (Growth)",
+            approx: "Maturity par kitna milega (Approx):", rate: "Annual Interest (Approx Byaj):", yrs: "Saal",
+            legend: ["KAM RISK (40%)", "MEDIUM RISK (30%)", "HIGH RISK (30%)"],
+            suffix: "Rupees Only", risk: ["Low Risk", "Medium", "High Risk"]
+        }
+    };
+
+    function setLanguage(lang) {
+        currentLang = lang;
+        const d = langData[lang];
+        document.getElementById('ui-title').innerText = d.title;
+        document.getElementById('ui-age').innerText = d.age;
+        document.getElementById('ui-gender').innerText = d.gender;
+        document.getElementById('ui-money').innerText = d.money;
+        document.getElementById('ui-sip').innerText = d.sip;
+        document.getElementById('ui-btn').innerText = d.btn;
+        document.getElementById('ui-h-safe').innerText = d.hSafe;
+        document.getElementById('ui-h-lic').innerText = d.hLic;
+        document.getElementById('ui-h-market').innerText = d.hMarket;
+        document.getElementById('enBtn').classList.toggle('active', lang === 'en');
+        document.getElementById('hiBtn').classList.toggle('active', lang === 'hi');
+        updateWords();
+        if(document.getElementById('resultBox').style.display === 'block') showDashboard();
+    }
+
+    function numToWords(n) {
+        var a = ['','One ','Two ','Three ','Four ', 'Five ','Six ','Seven ','Eight ','Nine ','Ten ','Eleven ','Twelve ','Thirteen ','Fourteen ','Fifteen ','Sixteen ','Seventeen ','Eighteen ','Nineteen '];
+        var b = ['', '', 'Twenty','Thirty','Forty','Fifty', 'Sixty','Seventy','Eighty','Ninety'];
+        var num = parseInt(n);
+        if (isNaN(num) || num === 0) return '';
+        var str = '';
+        var lakh = Math.floor(num / 100000); num %= 100000;
+        var thousand = Math.floor(num / 1000); num %= 1000;
+        var hundred = Math.floor(num / 100); num %= 100;
+        var ten = num;
+        if (lakh > 0) str += (a[lakh] || b[Math.floor(lakh/10)] + ' ' + a[lakh%10]) + 'Lakh ';
+        if (thousand > 0) str += (a[thousand] || b[Math.floor(thousand/10)] + ' ' + a[thousand%10]) + 'Thousand ';
+        if (hundred > 0) str += a[hundred] + 'Hundred ';
+        if (ten > 0) { if (ten < 20) str += a[ten]; else str += b[Math.floor(ten/10)] + ' ' + a[ten%10]; }
+        return str + langData[currentLang].suffix;
+    }
+
+    function updateWords() { 
+        document.getElementById('amountInWords').innerText = numToWords(document.getElementById('money').value); 
+        document.getElementById('sipAmountInWords').innerText = numToWords(document.getElementById('sip_money').value); 
+    }
+
+    function toggleSection(id) {
+        var content = document.getElementById(id);
+        var icon = document.getElementById(id + '-icon');
+        content.style.display = (content.style.display === 'block') ? 'none' : 'block';
+        icon.innerText = (content.style.display === 'block') ? '- Close' : '+ Open';
+    }
+
+    function showDashboard() {
+        var money = parseFloat(document.getElementById('money').value) || 0;
+        var sip = parseFloat(document.getElementById('sip_money').value) || 0;
+        var age = parseInt(document.getElementById('age').value);
+        var gender = document.getElementById('gender').value;
+
+        if(!money && !sip) return;
+        document.getElementById('resultBox').style.display = 'block';
+        document.getElementById('visualChart').style.display = 'block';
+
+        const d = langData[currentLang];
+        document.getElementById('ui-legend').innerHTML = `
+            <div class="legend-item" style="color:#16a34a;"><div class="dot" style="background:#16a34a;"></div>${d.legend[0]}</div>
+            <div class="legend-item" style="color:#1e3a8a;"><div class="dot" style="background:#1e3a8a;"></div>${d.legend[1]}</div>
+            <div class="legend-item" style="color:#dc2626;"><div class="dot" style="background:#dc2626;"></div>${d.legend[2]}</div>
+        `;
+
+        // 1. BANK + POST + PENSION (Full Final Check)
+        let s = createCard('Post Office MIS (Monthly Income)', 7.4, 5, money, false, 'low');
+        s += createCard('Atal Pension Yojana (APY)', 8.0, 20, money, false, 'low');
+        s += createCard('National Pension System (NPS)', 10.0, 15, money, false, 'medium');
+        s += createCard('Kisan Vikas Patra (KVP)', 7.5, 9.5, money, false, 'low');
+        s += createCard('National Savings Cert (NSC)', 7.7, 5, money, false, 'low');
+        s += createCard('Public Provident Fund (PPF)', 7.1, 15, money, false, 'low');
+        if(gender === 'female' && age <= 10) s += createCard('Sukanya Samriddhi (SSY)', 8.2, 21, money, false, 'low');
+        if(age >= 60) s += createCard('Sr. Citizen Scheme (SCSS)', 8.2, 5, money, false, 'low');
+        document.getElementById('safeList').innerHTML = s;
+
+        // 2. LIC
+        let l = createCard('LIC Jeevan Labh (Plan 936)', 7.5, 16, money, false, 'medium');
+        l += createCard('LIC Jeevan Umang (Lifetime)', 7.0, 20, money, false, 'medium');
+        l += createCard('LIC Kanyadan Policy', 7.3, 18, money, false, 'medium');
+        l += createCard('LIC Bima Jyoti (Guaranteed)', 6.8, 15, money, false, 'medium');
+        document.getElementById('licList').innerHTML = l;
+        
+        // 3. PRIVATE SECTOR
+        let m = createCard('Nifty 50 Index Fund', 13.5, 10, money, false, 'high');
+        if(sip > 0) m += createCard('Growth SIP Strategy', 15.0, 10, sip, true, 'high');
+        m += createCard('Flexi Cap Mutual Fund', 14.5, 7, money, false, 'high');
+        m += createCard('HDFC/ICICI Private FD', 7.2, 3, money, false, 'low');
+        document.getElementById('marketList').innerHTML = m;
+    }
+
+    function createCard(name, rate, years, p, isSip, riskLevel) {
+        var finalAmt = isSip ? (p * [(Math.pow(1 + (rate/1200), years*12) - 1) / (rate/1200)] * (1 + (rate/1200))) : (p * Math.pow((1 + (rate/100)), years));
+        if(name.indexOf('KVP') > -1) finalAmt = p * 2;
+        var formattedAmt = Math.round(finalAmt).toLocaleString('en-IN');
+        const d = langData[currentLang];
+        let riskClass = riskLevel === 'low' ? 'risk-low' : (riskLevel === 'medium' ? 'risk-medium' : 'risk-high');
+        let riskText = riskLevel === 'low' ? d.risk[0] : (riskLevel === 'medium' ? d.risk[1] : d.risk[2]);
+
+        return `<div class="scheme-card" style="border-left-color: ${riskLevel === 'low' ? '#16a34a' : (riskLevel === 'medium' ? '#fbbf24' : '#dc2626')}">
+            <span style="float:right; background:#fbbf24; padding:3px 8px; border-radius:5px; font-size:11px; font-weight:bold;">${years} ${d.yrs}</span>
+            <strong>${name}</strong> <span class="risk-badge ${riskClass}">${riskText}</span><br>
+            <small>${d.rate} ${rate}%</small>
+            <span class="approx-title">${d.approx}</span>
+            <div class="return-calc">Rs. ${formattedAmt}</div>
+            <button onclick="downloadPDF('${name}', '${rate}', '${years}', '${p}', '${formattedAmt}')" class="btn-pdf">Download PDF</button>
+        </div>`;
+    }
+
+    function downloadPDF(n, r, y, p, ret) {
+        var doc = new jspdf.jsPDF();
+        doc.setFontSize(18);
+        doc.text('Investment & Pension Report (Approx)', 20, 20);
+        doc.autoTable({ startY: 30, body: [['Scheme Name', n], ['Annual Interest (Approx)', r + '%'], ['Duration', y + ' Years'], ['Total Investment', 'Rs. ' + p], ['Maturity Amount (Approx)', 'Rs. ' + ret]] });
+        doc.save(n + '_Report.pdf');
+    }
+</script>
+</body>
+</html>
